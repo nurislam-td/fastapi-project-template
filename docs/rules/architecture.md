@@ -59,7 +59,7 @@ Use the following structure for every feature:
 - Put concrete implementations of application ports in `infrastructure/adapters`.
 - Put SQLAlchemy models in `infrastructure/models`.
 - Register SQLAlchemy models centrally in `setup.db.models`.
-- Put conversions from infrastructure models to `application.dto` objects in `infrastructure/converters`.
+- Put conversions from infrastructure models to `application.dto` (or dto to models) objects in `infrastructure/converters`.
 - Register concrete implementations against their interfaces in `infrastructure/di/register.py`.
 
 ## Import Rules
