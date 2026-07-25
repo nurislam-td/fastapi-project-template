@@ -46,6 +46,14 @@ Use the following structure for every feature:
 - Use `application/converters` only when a DTO imported from a shared feature must be converted into the current feature's DTO.
 - Name cross-feature DTO converter files `<source_feature>_<target_feature>.py`. For example, a converter from an `auth` DTO to a `user` DTO must be named `auth_user.py`.
 
+#### Use Case Rules
+
+- Implement each use case as a handler in its own file under `application/use_cases`.
+- Every use case handler must inherit from `IHandler`.
+- Do not divide use cases into commands and queries. Treat each application action as a use case regardless of whether it reads or changes state.
+- Name each use case file after the action it performs, using a specific action-oriented name such as `create_incident.py`, `get_incident.py`, or `close_incident.py`.
+- Avoid generic or grouping-oriented use case filenames such as `incidents.py`, `commands.py`, `queries.py`, or `manage.py`.
+
 ### Infrastructure Layer
 
 - Put concrete implementations of application ports in `infrastructure/adapters`.
