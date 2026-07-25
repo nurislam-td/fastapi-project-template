@@ -24,8 +24,9 @@ Use the following structure for every feature:
 │   └── use_cases/                 # Use cases
 └── infrastructure/
     ├── adapters/                   # Implementations of application ports
+    ├── dao/                        # Table-specific data access objects
     ├── models/                     # SQLAlchemy models
-    ├── converters/                 # Infrastructure models -> application DTOs
+    ├── converters/                 # Between Infrastructure models and application DTOs
     └── di/
         └── register.py             # Interface-to-implementation registration
 ```
@@ -57,10 +58,21 @@ Use the following structure for every feature:
 ### Infrastructure Layer
 
 - Put concrete implementations of application ports in `infrastructure/adapters`.
+- Put data access objects in `infrastructure/dao`.
 - Put SQLAlchemy models in `infrastructure/models`.
 - Register SQLAlchemy models centrally in `setup.db.models`.
 - Put conversions from infrastructure models to `application.dto` (or dto to models) objects in `infrastructure/converters`.
 - Register concrete implementations against their interfaces in `infrastructure/di/register.py`.
+
+#### DAO Rules
+
+- Create a separate DAO for each SQLAlchemy model and its database table.
+- A DAO may execute queries and persist models only for its own table.
+- DAOs must accept and return infrastructure models or infrastructure-specific persistence values, not application DTOs.
+- Repository adapters implement application ports and coordinate one or more DAOs.
+- The application layer, including use cases and ports, must not import or depend on DAOs.
+- DAOs must not call `commit` or `rollback`. Transaction boundaries belong to use cases through the unit of work.
+- Register DAOs in the feature's `infrastructure/di/register.py` with request scope.
 
 ## Import Rules
 
