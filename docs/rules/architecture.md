@@ -37,6 +37,7 @@ Use the following structure for every feature:
 - Put Pydantic request and response schemas in `api/<version>/schemas`.
 - Define the FastAPI `APIRouter` and register endpoints in `api/<version>/router.py`.
 - Put conversions from Pydantic schemas to `application.dto` objects in `api/<version>/converters`.
+- Do not create output schemas that duplicate application DTOs. Return application DTOs directly.
 - Put reusable FastAPI `Depends` providers in `api/depends`. These are normally guards, request-parameter dependencies, and utility dependencies that are specific to FastAPI.
 
 ### Application Layer
