@@ -64,11 +64,16 @@ Use the following structure for every feature:
 - Put conversions from infrastructure models to `application.dto` (or dto to models) objects in `infrastructure/converters`.
 - Register concrete implementations against their interfaces in `infrastructure/di/register.py`.
 
+#### Infrastructure Converter Rules
+
+- Separate converters by direction:
+  - `infrastructure/converters/dto_to_model`
+  - `infrastructure/converters/model_to_dto`
+
 #### DAO Rules
 
 - Create a separate DAO for each SQLAlchemy model and its database table.
 - A DAO may execute queries and persist models only for its own table.
-- DAOs must accept and return infrastructure models or infrastructure-specific persistence values, not application DTOs.
 - Repository adapters implement application ports and coordinate one or more DAOs.
 - The application layer, including use cases and ports, must not import or depend on DAOs.
 - DAOs must not call `commit` or `rollback`. Transaction boundaries belong to use cases through the unit of work.
