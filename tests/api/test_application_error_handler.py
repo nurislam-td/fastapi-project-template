@@ -2,30 +2,24 @@
 
 import json
 import unittest
-from uuid import uuid4
 
 from fastapi import FastAPI, status
 from starlette.requests import Request
 
-from features.incidents.application.exceptions import (
-    ConcurrentIncidentUpdateError,
-    IncidentNotFoundError,
-    InvalidIncidentAssignmentError,
-)
 from setup.api.error_handlers import register_error_handlers
 from shared.contrib.application.exceptions import AppError
 from shared.features.auth.application.exceptions import IncorrectPasswordError
+from shared.features.user.application.exceptions import (
+    UserAlreadyExistsError,
+    UserNotExistsError,
+)
 
 
 class ApplicationErrorHandlerTestCase(unittest.IsolatedAsyncioTestCase):
     async def test_application_errors_have_a_common_response(self) -> None:
         cases: list[tuple[AppError, int]] = [
-            (IncidentNotFoundError(uuid4()), status.HTTP_404_NOT_FOUND),
-            (ConcurrentIncidentUpdateError(uuid4()), status.HTTP_409_CONFLICT),
-            (
-                InvalidIncidentAssignmentError(),
-                status.HTTP_422_UNPROCESSABLE_CONTENT,
-            ),
+            (UserNotExistsError(id=1), status.HTTP_404_NOT_FOUND),
+            (UserAlreadyExistsError(id=1), status.HTTP_409_CONFLICT),
             (IncorrectPasswordError(), status.HTTP_401_UNAUTHORIZED),
             (AppError(), status.HTTP_500_INTERNAL_SERVER_ERROR),
         ]

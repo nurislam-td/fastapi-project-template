@@ -53,8 +53,8 @@ Use the following structure for every feature:
 - Implement each use case as a handler in its own file under `application/use_cases`.
 - Every use case handler must inherit from `IHandler`.
 - Do not divide use cases into commands and queries. Treat each application action as a use case regardless of whether it reads or changes state.
-- Name each use case file after the action it performs, using a specific action-oriented name such as `create_incident.py`, `get_incident.py`, or `close_incident.py`.
-- Avoid generic or grouping-oriented use case filenames such as `incidents.py`, `commands.py`, `queries.py`, or `manage.py`.
+- Name each use case file after the action it performs, using the `<action>_<business_object>.py` pattern.
+- Avoid generic or grouping-oriented use case filenames such as `<feature>.py`, `commands.py`, `queries.py`, or `manage.py`.
 
 ### Infrastructure Layer
 
@@ -139,7 +139,7 @@ Use the following structure for every feature:
 - The subclass must provide the feature mapping through `application_error_status_codes`:
 
   ```python
-  class IncidentAPIRoute(APIRouteWithApplicationError):
+  class FeatureAPIRoute(APIRouteWithApplicationError):
       application_error_status_codes = APPLICATION_ERROR_STATUS_CODES
   ```
 
@@ -147,7 +147,7 @@ Use the following structure for every feature:
 - Pass the configured route class to the `APIRouter` on which path operations are registered:
 
   ```python
-  router = APIRouter(route_class=IncidentAPIRoute)
+  router = APIRouter(route_class=FeatureAPIRoute)
   ```
 
 ### Endpoint Error Declarations
@@ -158,14 +158,13 @@ Use the following structure for every feature:
 - Place `@raises(...)` directly below the FastAPI path-operation decorator and above decorators that wrap the endpoint:
 
   ```python
-  @router.post("/{incident_id}/assign")
+  @router.post("/{resource_id}/actions")
   @raises(
-      IncidentNotFoundError,
-      InvalidIncidentAssignmentError,
-      InvalidIncidentTransitionError,
+      ResourceNotFoundError,
+      InvalidResourceStateError,
   )
   @resolver_context.inject(scope=Scope.REQUEST)
-  async def assign_incident(...) -> IncidentDTO:
+  async def perform_resource_action(...) -> ResourceDTO:
       ...
   ```
 

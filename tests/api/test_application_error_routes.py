@@ -6,7 +6,6 @@ from typing import ClassVar, Literal
 
 from fastapi import APIRouter, FastAPI, status
 
-from features.incidents.api import router as incidents_router
 from shared.contrib.api import APIRouteWithApplicationError, raises
 from shared.contrib.application.exceptions import AppError
 
@@ -117,23 +116,3 @@ class ApplicationErrorRouteTestCase(unittest.TestCase):
 
             class MissingConfigurationAPIRoute(APIRouteWithApplicationError):
                 pass
-
-    def test_incident_routes_declare_their_application_errors(self) -> None:
-        app = FastAPI()
-        app.include_router(incidents_router)
-
-        responses = app.openapi()["paths"]["/incidents/v1/{incident_id}/assign"][
-            "post"
-        ]["responses"]
-
-        self.assertIn("404", responses)
-        self.assertIn("409", responses)
-        self.assertIn("422", responses)
-        validation_schema = responses["422"]["content"]["application/json"]["schema"]
-        self.assertEqual(
-            {item["$ref"] for item in validation_schema["anyOf"]},
-            {
-                "#/components/schemas/FastAPIHTTPValidationError",
-                "#/components/schemas/InvalidIncidentAssignmentErrorResponse",
-            },
-        )
