@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Feature"
+  short_description: "Scaffold a project feature"
+  default_prompt: "Use $create-feature to scaffold a new project feature."

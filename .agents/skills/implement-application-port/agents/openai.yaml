@@ -1,0 +1,4 @@
+interface:
+  display_name: "Implement Application Port"
+  short_description: "Implement and register an application port"
+  default_prompt: "Use $implement-application-port to implement this application dependency."

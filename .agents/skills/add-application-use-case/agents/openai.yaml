@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add Application Use Case"
+  short_description: "Add application DTOs, ports, and handler"
+  default_prompt: "Use $add-application-use-case to implement this application action."
