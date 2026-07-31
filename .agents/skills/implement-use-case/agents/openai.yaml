@@ -1,0 +1,4 @@
+interface:
+  display_name: "Implement Use Case"
+  short_description: "Coordinate a vertical use-case change"
+  default_prompt: "Use $implement-use-case to implement this use case across the required layers."

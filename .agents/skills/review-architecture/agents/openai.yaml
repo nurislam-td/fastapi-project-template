@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Architecture"
+  short_description: "Review a diff against architecture rules"
+  default_prompt: "Use $review-architecture to review the current diff."

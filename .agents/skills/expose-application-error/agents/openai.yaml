@@ -1,0 +1,4 @@
+interface:
+  display_name: "Expose Application Error"
+  short_description: "Expose expected application errors over HTTP"
+  default_prompt: "Use $expose-application-error to expose this expected application failure."

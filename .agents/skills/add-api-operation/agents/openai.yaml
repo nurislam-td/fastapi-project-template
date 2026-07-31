@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add API Operation"
+  short_description: "Add a versioned FastAPI operation"
+  default_prompt: "Use $add-api-operation to add this API operation."
