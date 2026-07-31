@@ -1,21 +1,33 @@
-from typing import Any, Literal, assert_never, overload
+from datetime import datetime
+from typing import Literal, assert_never, overload
+from uuid import UUID
 
-import orjson  # fastest lib for json serialization on 2026.07.17
+import orjson
+
+from shared.contrib.utils.types import (
+    DataclassInstanceProtocol,
+    JSONValue,
+)  # fastest lib for json serialization on 2026.07.17
+
+type Serializable = JSONValue | DataclassInstanceProtocol | datetime | UUID | tuple
 
 
 @overload
-def json_dumps(data: Any) -> bytes: ...  # noqa: ANN401
+def json_dumps(data: Serializable) -> bytes: ...
 
 
 @overload
-def json_dumps(data: Any, mode: Literal["str"]) -> str: ...  # noqa: ANN401
+def json_dumps(data: Serializable, mode: Literal["str"]) -> str: ...
 
 
 @overload
-def json_dumps(data: Any, mode: Literal["bytes"]) -> bytes: ...  # noqa: ANN401
+def json_dumps(data: Serializable, mode: Literal["bytes"]) -> bytes: ...
 
 
-def json_dumps(data: Any, mode: Literal["str", "bytes"] = "bytes") -> str | bytes:
+def json_dumps(
+    data: Serializable,
+    mode: Literal["str", "bytes"] = "bytes",
+) -> str | bytes:
     """Serialize a Python object to JSON
 
     Args:

@@ -3,6 +3,9 @@ from collections.abc import AsyncGenerator
 from diwire import Container, Lifetime, Scope
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from features.incidents.infrastructure.di.register import (
+    register_dependencies as register_incidents_dependencies,
+)
 from setup.db.session import sessionmaker
 from shared.contrib.application.use_case import IUnitOfWork
 from shared.contrib.utils.logger import get_logger
@@ -78,4 +81,5 @@ container.add_factory(
     lifetime=Lifetime.SCOPED,
 )
 container.add(PasswordService, provides=IPasswordService)
+register_incidents_dependencies(container)
 container.compile()

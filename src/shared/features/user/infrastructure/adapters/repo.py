@@ -7,7 +7,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from shared.features.user.application.dto.user import CreateUserDTO, UserDTO
 from shared.features.user.application.exceptions import UserNotExistsError
 from shared.features.user.application.ports.repo import IUserRepo
-from shared.features.user.infrastructure.converters.user import user_converter
+from shared.features.user.infrastructure.converters.model_to_dto.user import (
+    user_converter,
+)
 from shared.features.user.infrastructure.models import User
 
 
