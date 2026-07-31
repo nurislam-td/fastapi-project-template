@@ -108,3 +108,74 @@ Use the following structure for every feature:
 
    Define this function in `features/<feature>/infrastructure/di/register.py`.
 5. Invoke every feature's `register_dependencies` function from `setup.di.ioc`.
+
+## Application Error Rules
+
+### Application Error Definition
+
+- Represent every expected application-layer failure with a concrete class that inherits from `AppError`.
+- Put feature-specific application errors in `features/<feature>/application/exceptions.py`.
+- Application errors must not import FastAPI types, HTTP status codes, or code from the `api` or `infrastructure` layers.
+- Every concrete `AppError` must declare its own stable reason code in the following form:
+
+  ```python
+  reason_code: ClassVar[Literal["SOME_REASON"]] = "SOME_REASON"
+  ```
+
+- The `Literal` must contain exactly one string, and the assigned class value must match it.
+- Every concrete `AppError` instance must expose `message` as a string. Additional fields may carry the application context required to construct that message.
+
+### HTTP Status Mapping
+
+- Put a feature's application-error-to-HTTP-status mapping in `features/<feature>/api/error_status_codes.py`.
+- Type the mapping as `ApplicationErrorStatusCodes`.
+- Mapping keys must be concrete `AppError` classes, and mapping values must be HTTP error status codes.
+- The feature mapping is the single source of HTTP statuses for both the application error handler and generated OpenAPI responses.
+- Every application error declared by an endpoint must be present in its feature mapping.
+
+### Feature Route Class
+
+- Each feature that exposes application errors through HTTP must define an explicit subclass of `APIRouteWithApplicationError` in its API layer.
+- The subclass must provide the feature mapping through `application_error_status_codes`:
+
+  ```python
+  class IncidentAPIRoute(APIRouteWithApplicationError):
+      application_error_status_codes = APPLICATION_ERROR_STATUS_CODES
+  ```
+
+- Do not configure `APIRouteWithApplicationError` through `partial`, a route-class factory, or direct use of the base class.
+- Pass the configured route class to the `APIRouter` on which path operations are registered:
+
+  ```python
+  router = APIRouter(route_class=IncidentAPIRoute)
+  ```
+
+### Endpoint Error Declarations
+
+- Declare every expected `AppError` that can leave an endpoint's use case with `@raises(...)`.
+- Include errors raised by the use case and by ports invoked through that use case.
+- Do not declare unexpected technical exceptions with `@raises(...)`.
+- Place `@raises(...)` directly below the FastAPI path-operation decorator and above decorators that wrap the endpoint:
+
+  ```python
+  @router.post("/{incident_id}/assign")
+  @raises(
+      IncidentNotFoundError,
+      InvalidIncidentAssignmentError,
+      InvalidIncidentTransitionError,
+  )
+  @resolver_context.inject(scope=Scope.REQUEST)
+  async def assign_incident(...) -> IncidentDTO:
+      ...
+  ```
+
+- Update the endpoint declaration whenever the set of application errors reachable from its use case changes.
+- Do not add an empty `@raises()` to endpoints that have no expected application errors.
+
+### OpenAPI Response Generation
+
+- Do not create or maintain manual response schemas for application errors.
+- `APIRouteWithApplicationError` owns conversion of declared application errors into OpenAPI response models.
+- Application errors that share an HTTP status must be represented as alternatives discriminated by `reason_code`.
+- A generated application error response may be supplemented with descriptions, examples, headers, or additional media types.
+- Do not manually define a response model or an `application/json` schema for a status generated from `@raises(...)`.
