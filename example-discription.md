@@ -1,0 +1,1 @@
+This example generated with codex and docs/rules
