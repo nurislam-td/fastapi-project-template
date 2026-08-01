@@ -2,11 +2,16 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from uuid import UUID
 
 import jwt
 
 from shared.features.auth.application.dto.jwt import JwtPairDTO, UserPayload
-from shared.features.auth.application.ports.jwt import IJwtDecoder, IJwtEncoder
+from shared.features.auth.application.ports.jwt import (
+    IJwtDecoder,
+    IJwtEncoder,
+    InvalidTokenError,
+)
 
 
 @dataclass(slots=True, eq=False, repr=False)
@@ -35,7 +40,10 @@ class JwtService(IJwtEncoder, IJwtDecoder):
         return jwt.encode(payload=to_encode, key=key, algorithm=self.jwt_alg)
 
     def _decode_jwt(self, token: str, key: str) -> dict[str, Any]:
-        return jwt.decode(jwt=token, key=key, algorithms=[self.jwt_alg])
+        try:
+            return jwt.decode(jwt=token, key=key, algorithms=[self.jwt_alg])
+        except jwt.InvalidTokenError as error:
+            raise InvalidTokenError from error
 
     def create_pair(self, payload: dict[str, Any]) -> JwtPairDTO:
         access_token = self._encode_jwt(
@@ -56,11 +64,15 @@ class JwtService(IJwtEncoder, IJwtDecoder):
             key=self.refresh_public_path.read_text(),
         )
 
-    def decode_access(self, access_token: str) -> dict[str, Any]:
-        return self._decode_jwt(
-            token=access_token,
-            key=self.access_public_path.read_text(),
-        )
+    def decode_access(self, access_token: str) -> UserPayload:
+        try:
+            payload = self._decode_jwt(
+                token=access_token,
+                key=self.access_public_path.read_text(),
+            )
+            return UserPayload(user_id=UUID(str(payload["user_id"])))
+        except (KeyError, TypeError, ValueError) as error:
+            raise InvalidTokenError from error
 
     def create_user_tokens(self, payload: UserPayload) -> JwtPairDTO:
         payload_dict = payload.as_dict()

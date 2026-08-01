@@ -6,18 +6,11 @@ from shared.contrib.application.exceptions import AppError
 
 @dataclass(frozen=True, eq=False, slots=True)
 class UserNotAuthenticatedError(AppError):
-    reason_code: ClassVar[Literal["USER_NOT_EXISTS"]] = "USER_NOT_EXISTS"
-    email: str | None = field(default=None)
-    id: int | None = field(default=None)
+    reason_code: ClassVar[Literal["USER_NOT_AUTHENTICATED"]] = "USER_NOT_AUTHENTICATED"
 
     @property
-    def message(self) -> str:
-        not_exists_msg = ""
-        if self.email:
-            not_exists_msg = f"with that email {self.email}"
-        if self.id:
-            not_exists_msg = f"with that id {self.id}"
-        return f"User {not_exists_msg} not exists"
+    def message(self) -> Literal["User is not authenticated"]:
+        return "User is not authenticated"
 
 
 @dataclass(frozen=True, eq=False, slots=True)

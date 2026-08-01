@@ -20,8 +20,8 @@ class LoginHandler(IHandler):
     async def call(self, email: str, password: str) -> JwtPairDTO:
         try:
             user = await self.user_repo.get_user_by_email(email=email)
-        except Exception as e:
-            raise UserNotAuthenticatedError(email=email) from e
+        except Exception as error:
+            raise UserNotAuthenticatedError from error
 
         if not self.pwd.check_pwd(password, user.password):
             raise IncorrectPasswordError

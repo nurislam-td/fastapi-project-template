@@ -24,12 +24,12 @@ class UserRepo(IUserRepo):
             raise UserNotExistsError(email=email)
         return user_converter(u)
 
-    async def get_user_by_id(self, user_id: int) -> UserDTO:
+    async def get_user_by_id(self, user_id: UUID) -> UserDTO:
         q = select(User).where(User.id == user_id)
         u = (await self.session.execute(q)).scalar_one()
         return user_converter(u)
 
-    async def get_maybe_user_by_id(self, user_id: int) -> UserDTO | None:
+    async def get_maybe_user_by_id(self, user_id: UUID) -> UserDTO | None:
         q = select(User).where(User.id == user_id)
         u = (await self.session.execute(q)).scalar_one_or_none()
         return user_converter(u) if u else u

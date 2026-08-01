@@ -34,3 +34,9 @@ class AuthRouterTestCase(unittest.TestCase):
             signup_responses["409"]["content"]["application/json"]["schema"],
             {"$ref": "#/components/schemas/UserAlreadyExistsErrorResponse"},
         )
+        self.assertEqual(
+            schema["components"]["schemas"]["UserNotAuthenticatedErrorResponse"][
+                "properties"
+            ]["reason_code"]["const"],
+            "USER_NOT_AUTHENTICATED",
+        )
