@@ -38,7 +38,7 @@ just setup
 
 After setup, copy any configuration files you need from `local` and remove the `.example` suffix:
 
-- `local/justfile.example` → `local/justfile`
+- `local/local.example.just` → `local/local.just`
 - `local/docker-compose.example.yml` → `local/docker-compose.yml`
 
 These optional files are ignored by Git 
