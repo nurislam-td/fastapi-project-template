@@ -4,13 +4,20 @@ from diwire import Injected, Scope, resolver_context
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from shared.features.auth.application.dto.user import AuthenticatedUserDTO
 from shared.features.auth.application.exceptions import UserNotAuthenticatedError
 from shared.features.auth.application.use_cases.authenticate_user import (
     AuthenticateUserHandler,
 )
-from shared.features.user.application.dto.user import UserDTO
 
-bearer = HTTPBearer(auto_error=False)
+BEARER_AUTH_SCHEME_NAME = "BearerAuth"
+
+bearer = HTTPBearer(
+    auto_error=False,
+    bearerFormat="JWT",
+    description="Enter the JWT access token without the Bearer prefix.",
+    scheme_name=BEARER_AUTH_SCHEME_NAME,
+)
 
 
 async def get_current_token(
@@ -28,5 +35,5 @@ async def get_current_token(
 async def validate_token(
     token: Annotated[str, Depends(get_current_token)],
     handler: Injected[AuthenticateUserHandler],
-) -> UserDTO:
+) -> AuthenticatedUserDTO:
     return await handler.call(token)

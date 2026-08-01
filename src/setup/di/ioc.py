@@ -8,10 +8,14 @@ from shared.contrib.application.use_case import IUnitOfWork
 from shared.contrib.utils.logger import get_logger
 from shared.features.auth.application.ports.jwt import IJwtDecoder, IJwtEncoder
 from shared.features.auth.application.ports.password import IPasswordService
+from shared.features.auth.application.use_cases import (
+    AuthenticateUserHandler,
+)
 from shared.features.auth.infrastructure.adapters.jwt import JwtService
 from shared.features.auth.infrastructure.adapters.pwd import PasswordService
-from shared.features.user.application.ports.repo import IUserRepo
-from shared.features.user.infrastructure.adapters.repo import UserRepo
+from shared.features.user.infrastructure.di import (
+    register_dependencies as register_user_dependencies,
+)
 from shared.settings import get_settings
 from shared.settings.base import Settings
 
@@ -73,12 +77,7 @@ container.add_factory(
     lifetime=Lifetime.SCOPED,
 )
 
-container.add(
-    UserRepo,
-    provides=IUserRepo,
-    scope=Scope.REQUEST,
-    lifetime=Lifetime.SCOPED,
-)
+register_user_dependencies(container)
 container.add_factory(
     provide_jwt_service,
     provides=JwtService,
@@ -97,5 +96,11 @@ container.add_factory(
     scope=Scope.REQUEST,
     lifetime=Lifetime.SCOPED,
 )
+container.add(
+    AuthenticateUserHandler,
+    scope=Scope.REQUEST,
+    lifetime=Lifetime.SCOPED,
+)
+
 container.add(PasswordService, provides=IPasswordService)
 container.compile()

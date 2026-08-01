@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 from typing import ClassVar, Literal
+from uuid import UUID
 
 from shared.contrib.application.exceptions import AppError
 
@@ -8,7 +9,7 @@ from shared.contrib.application.exceptions import AppError
 class UserNotExistsError(AppError):
     reason_code: ClassVar[Literal["USER_NOT_EXISTS"]] = "USER_NOT_EXISTS"
     email: str | None = field(default=None)
-    id: int | None = field(default=None)
+    id: UUID | None = field(default=None)
 
     @property
     def message(self) -> str:

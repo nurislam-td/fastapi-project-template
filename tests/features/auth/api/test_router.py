@@ -15,6 +15,7 @@ class AuthRouterTestCase(unittest.TestCase):
         schema = app.openapi()
         login_responses = schema["paths"]["/auth/v1/login"]["post"]["responses"]
         signup_responses = schema["paths"]["/auth/v1/signup"]["post"]["responses"]
+        me_operation = schema["paths"]["/auth/v1/me"]["get"]
 
         login_error_schema = login_responses["401"]["content"]["application/json"][
             "schema"
@@ -39,4 +40,17 @@ class AuthRouterTestCase(unittest.TestCase):
                 "properties"
             ]["reason_code"]["const"],
             "USER_NOT_AUTHENTICATED",
+        )
+        self.assertEqual(me_operation["security"], [{"BearerAuth": []}])
+        self.assertEqual(
+            me_operation["responses"]["200"]["content"]["application/json"]["schema"],
+            {"$ref": "#/components/schemas/CurrentUserDTO"},
+        )
+        self.assertEqual(
+            me_operation["responses"]["401"]["content"]["application/json"]["schema"],
+            {"$ref": "#/components/schemas/UserNotAuthenticatedErrorResponse"},
+        )
+        self.assertNotIn(
+            "password",
+            schema["components"]["schemas"]["CurrentUserDTO"]["properties"],
         )

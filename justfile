@@ -84,6 +84,12 @@ typecheck:
 [group: "code-quality"]
 fix: (lint "--fix") format 
 
+# Apply formatting and unsafe automatic fixes.
+[group: "code-quality"]
+unsafe-fix: (unsafe-lint "--fix") format 
+
+
+
 # Run the main local/CI verification suite.
 [group: "code-quality"]
 check: (format "--check") lint typecheck

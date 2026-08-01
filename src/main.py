@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from setup.api import router as api_router
 from setup.api.error_handlers import register_error_handlers
+from setup.api.openapi import configure_bearer_auth_openapi
 from setup.di.ioc import container
 from shared.settings import get_settings
 
@@ -15,6 +16,7 @@ app = FastAPI(
     version="1",
     docs_url=settings.DOCS_URL,
     openapi_url=settings.OPENAPI_URL,
+    swagger_ui_parameters={"persistAuthorization": True},
 )
 register_error_handlers(app)
 
@@ -36,6 +38,9 @@ add_request_context(container)
 @app.get("/")
 async def health_check() -> dict[str, str]:
     return {"status": "OK"}
+
+
+configure_bearer_auth_openapi(app)
 
 
 if __name__ == "__main__":

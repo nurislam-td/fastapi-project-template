@@ -6,12 +6,14 @@ from uuid import UUID, uuid4
 import pytest
 
 from shared.features.auth.application.dto.jwt import UserPayload
+from shared.features.auth.application.dto.user import AuthenticatedUserDTO, Gender
 from shared.features.auth.application.exceptions import UserNotAuthenticatedError
 from shared.features.auth.application.ports.jwt import InvalidTokenError
 from shared.features.auth.application.use_cases.authenticate_user import (
     AuthenticateUserHandler,
 )
-from shared.features.user.application.dto.user import Gender, UserDTO
+from shared.features.user.application.dto.user import Gender as UserGender
+from shared.features.user.application.dto.user import UserDTO
 
 
 class StubJwtDecoder:
@@ -51,7 +53,7 @@ class AuthenticateUserHandlerTestCase(unittest.IsolatedAsyncioTestCase):
             password=b"password-hash",
             first_name="Ada",
             last_name="Lovelace",
-            gender=Gender.FEMALE,
+            gender=UserGender.FEMALE,
         )
         decoder = StubJwtDecoder(UserPayload(user_id=user_id))
         user_repo = StubUserRepo(user)
@@ -59,7 +61,17 @@ class AuthenticateUserHandlerTestCase(unittest.IsolatedAsyncioTestCase):
 
         authenticated_user = await handler.call("access-token")
 
-        self.assertEqual(authenticated_user, user)
+        self.assertEqual(
+            authenticated_user,
+            AuthenticatedUserDTO(
+                id=user_id,
+                email="user@example.com",
+                first_name="Ada",
+                last_name="Lovelace",
+                gender=Gender.FEMALE,
+            ),
+        )
+        self.assertFalse(hasattr(authenticated_user, "password"))
         self.assertEqual(decoder.access_token, "access-token")
         self.assertEqual(user_repo.requested_user_id, user_id)
 
