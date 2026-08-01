@@ -1,13 +1,13 @@
 import logging
 import uuid
-from functools import lru_cache
+from functools import cache, lru_cache
 
 from shared.settings import get_settings
 
 settings = get_settings()
 
 
-@lru_cache(maxsize=1)
+@cache
 def config_logger() -> None:
     # root logger for inheritance by third-party packages
     logging.basicConfig(
