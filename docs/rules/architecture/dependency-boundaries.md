@@ -17,7 +17,13 @@
    corresponding layer of a shared feature:
    - `api` imports from shared `api`;
    - `infrastructure` imports from shared `infrastructure`.
-7. When the same-layer import rule is impractical, ask the developer for
+7. API code may import a DTO directly from a shared feature's `application`
+   layer only to annotate a parameter whose value is provided by a FastAPI
+   `Depends` imported from that same shared feature's `api` layer. The
+   dependency must explicitly declare that exact DTO as its return type. This
+   exception applies only to the dependency parameter annotation; it does not
+   permit using the DTO as an unrelated endpoint response type.
+8. When the same-layer import rule is impractical, ask the developer for
    permission or architectural guidance before introducing the import.
 
 ## Dependency inversion
@@ -38,4 +44,3 @@
    Define the function in
    `features/<feature>/infrastructure/di/register.py`.
 5. Invoke every feature's `register_dependencies` function from `setup.di.ioc`.
-
