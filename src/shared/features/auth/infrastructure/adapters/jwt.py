@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -6,6 +5,7 @@ from uuid import UUID
 
 import jwt
 
+from shared.contrib.infrastructure.service import frozen_service
 from shared.features.auth.application.dto.jwt import JwtPairDTO, UserPayload
 from shared.features.auth.application.ports.jwt import (
     IJwtDecoder,
@@ -14,7 +14,7 @@ from shared.features.auth.application.ports.jwt import (
 )
 
 
-@dataclass(slots=True, eq=False, repr=False)
+@frozen_service
 class JwtService(IJwtEncoder, IJwtDecoder):
     jwt_alg: str
     access_private_path: Path

@@ -1,15 +1,14 @@
-from dataclasses import dataclass
 from uuid import UUID
 
-from shared.contrib.application.dto import DTO
+from shared.contrib.application.dto import DTO, dto
 
 
-@dataclass(slots=True, frozen=True)
+@dto
 class JwtPairDTO(DTO):
     access_token: str
     refresh_token: str
 
 
-@dataclass(slots=True, frozen=True)
+@dto
 class UserPayload(DTO):
     user_id: UUID

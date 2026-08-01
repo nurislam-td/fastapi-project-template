@@ -1,8 +1,7 @@
-from dataclasses import dataclass
 from enum import StrEnum, auto
 from uuid import UUID
 
-from shared.contrib.application.dto import DTO
+from shared.contrib.application.dto import DTO, dto
 
 
 class Gender(StrEnum):
@@ -11,7 +10,7 @@ class Gender(StrEnum):
     OTHER = auto()
 
 
-@dataclass(slots=True, frozen=True)
+@dto
 class SignUpDTO(DTO):
     email: str
     password: str
@@ -21,7 +20,7 @@ class SignUpDTO(DTO):
     age: int | None = None
 
 
-@dataclass(slots=True, frozen=True)
+@dto
 class AuthenticatedUserDTO(DTO):
     id: UUID
     email: str
@@ -31,7 +30,7 @@ class AuthenticatedUserDTO(DTO):
     age: int | None = None
 
 
-@dataclass(slots=True, frozen=True)
+@dto
 class CurrentUserDTO(DTO):
     id: UUID
     email: str

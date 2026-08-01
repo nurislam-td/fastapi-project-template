@@ -1,13 +1,13 @@
-from dataclasses import dataclass
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from shared.contrib.infrastructure.service import frozen_service
 from shared.features.user.infrastructure.models import User
 
 
-@dataclass(slots=True, eq=False, repr=False)
+@frozen_service
 class UserDAO:
     session: AsyncSession
 

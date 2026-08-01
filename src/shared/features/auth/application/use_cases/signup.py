@@ -1,6 +1,4 @@
-from dataclasses import dataclass
-
-from shared.contrib.application.use_case import IHandler, IUnitOfWork
+from shared.contrib.application.use_case import IHandler, IUnitOfWork, interactor
 from shared.features.auth.application.converters.auth_user import create_user_converter
 from shared.features.auth.application.dto.jwt import JwtPairDTO, UserPayload
 from shared.features.auth.application.dto.user import SignUpDTO
@@ -10,7 +8,7 @@ from shared.features.auth.application.ports.password import IPasswordService
 from shared.features.user.application.ports.repo import IUserRepo
 
 
-@dataclass(frozen=True, slots=True)
+@interactor
 class SignUpHandler(IHandler):
     user_service: IUserRepo
     jwt_service: IJwtEncoder

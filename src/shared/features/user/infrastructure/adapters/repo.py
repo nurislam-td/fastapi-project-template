@@ -1,6 +1,6 @@
-from dataclasses import dataclass
 from uuid import UUID
 
+from shared.contrib.infrastructure.service import frozen_service
 from shared.features.user.application.dto.user import CreateUserDTO, UserDTO
 from shared.features.user.application.exceptions import UserNotExistsError
 from shared.features.user.application.ports.repo import IUserRepo
@@ -13,7 +13,7 @@ from shared.features.user.infrastructure.converters.model_to_dto.user import (
 from shared.features.user.infrastructure.dao import UserDAO
 
 
-@dataclass(slots=True, eq=False, repr=False)
+@frozen_service
 class UserRepo(IUserRepo):
     dao: UserDAO
 

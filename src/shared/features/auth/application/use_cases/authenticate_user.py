@@ -1,6 +1,4 @@
-from dataclasses import dataclass
-
-from shared.contrib.application.use_case import IHandler
+from shared.contrib.application.use_case import IHandler, interactor
 from shared.features.auth.application.converters import authenticated_user_converter
 from shared.features.auth.application.dto.user import AuthenticatedUserDTO
 from shared.features.auth.application.exceptions import UserNotAuthenticatedError
@@ -8,7 +6,7 @@ from shared.features.auth.application.ports.jwt import IJwtDecoder, InvalidToken
 from shared.features.user.application.ports.repo import IUserRepo
 
 
-@dataclass(frozen=True, slots=True)
+@interactor
 class AuthenticateUserHandler(IHandler):
     jwt_decoder: IJwtDecoder
     user_repo: IUserRepo

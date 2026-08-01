@@ -1,6 +1,4 @@
-from dataclasses import dataclass
-
-from shared.contrib.application.use_case import IHandler
+from shared.contrib.application.use_case import IHandler, interactor
 from shared.features.auth.application.dto.jwt import JwtPairDTO, UserPayload
 from shared.features.auth.application.exceptions import (
     IncorrectPasswordError,
@@ -11,7 +9,7 @@ from shared.features.auth.application.ports.password import IPasswordService
 from shared.features.user.application.ports.repo import IUserRepo
 
 
-@dataclass
+@interactor
 class LoginHandler(IHandler):
     user_repo: IUserRepo
     jwt_encoder: IJwtEncoder
