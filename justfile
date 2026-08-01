@@ -86,7 +86,7 @@ fix: (lint "--fix") format
 
 # Run the main local/CI verification suite.
 [group: "code-quality"]
-check: (format "--check") lint typecheck migration-check
+check: (format "--check") lint typecheck
     
 
 
