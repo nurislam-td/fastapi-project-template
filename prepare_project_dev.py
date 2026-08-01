@@ -10,6 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 
 ENV_TEMPLATE = PROJECT_ROOT / ".env.local.example"
 ENV_FILE = PROJECT_ROOT / ".env"
+SRC_ENV_FILE = PROJECT_ROOT / "src" / ".env"
 GIT_HOOKS_DIR = PROJECT_ROOT / ".githooks"
 JWT_KEYS_DIR = PROJECT_ROOT / "src" / "crypt" / "jwt"
 JWT_KEY_PAIRS = (
@@ -98,6 +99,34 @@ def make_git_hooks_executable() -> None:
     print("Git hooks were made executable.")
 
 
+def create_src_env_symlink() -> None:
+    if SRC_ENV_FILE.is_symlink():
+        if SRC_ENV_FILE.resolve() == ENV_FILE.resolve():
+            print("The src/.env symlink already exists and was left unchanged.")
+            return
+
+        print(
+            f"Error: {SRC_ENV_FILE} is a symlink to another path.",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+
+    if SRC_ENV_FILE.exists():
+        print(f"Error: {SRC_ENV_FILE} already exists.", file=sys.stderr)
+        raise SystemExit(1)
+
+    try:
+        SRC_ENV_FILE.symlink_to(Path("..") / ENV_FILE.name)
+    except OSError as error:
+        print(
+            f"Error: could not create the src/.env symlink: {error}",
+            file=sys.stderr,
+        )
+        raise SystemExit(1) from error
+
+    print("Created the src/.env symlink.")
+
+
 def main() -> None:
     require_command("uv")
     require_command("git")
@@ -113,6 +142,7 @@ def main() -> None:
         shutil.copy2(ENV_TEMPLATE, ENV_FILE)
         print("Created the .env file.")
 
+    create_src_env_symlink()
     run("uv", "sync")
     make_git_hooks_executable()
     run("git", "config", "--local", "core.hooksPath", ".githooks")
