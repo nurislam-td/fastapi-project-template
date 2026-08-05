@@ -148,7 +148,7 @@ def _application_error_description(
 
 
 class APIRouteWithApplicationError(APIRoute):
-    """Add responses declared by raises() to a FastAPI route."""
+    """This only adds responses declared by raises() to a FastAPI route schema."""
 
     application_error_status_codes: ClassVar[ApplicationErrorStatusCodes]
 
