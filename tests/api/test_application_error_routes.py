@@ -1,26 +1,25 @@
 # ruff: noqa: N818, PT009, PT027
 
 import unittest
-from dataclasses import dataclass
 from typing import ClassVar, Literal
 
 from fastapi import APIRouter, FastAPI, status
 
 from shared.contrib.api import APIRouteWithApplicationError, raises
-from shared.contrib.application.exceptions import AppError
+from shared.contrib.application.exceptions import AppError, exception
 
 
-@dataclass(frozen=True, eq=False, slots=True)
+@exception
 class FirstConflictError(AppError):
     reason_code: ClassVar[Literal["FIRST_CONFLICT"]] = "FIRST_CONFLICT"
 
 
-@dataclass(frozen=True, eq=False, slots=True)
+@exception
 class SecondConflictError(AppError):
     reason_code: ClassVar[Literal["SECOND_CONFLICT"]] = "SECOND_CONFLICT"
 
 
-@dataclass(frozen=True, eq=False, slots=True)
+@exception
 class NotFoundError(AppError):
     reason_code: ClassVar[Literal["NOT_FOUND"]] = "NOT_FOUND"
 
@@ -94,7 +93,7 @@ class ApplicationErrorRouteTestCase(unittest.TestCase):
                 return None
 
     def test_reason_code_must_be_a_literal(self) -> None:
-        @dataclass(frozen=True, eq=False, slots=True)
+        @exception
         class InvalidError(AppError):
             reason_code: ClassVar[str] = "INVALID"
 

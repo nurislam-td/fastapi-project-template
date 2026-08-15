@@ -1,10 +1,10 @@
-from dataclasses import dataclass, field
+from dataclasses import field
 from typing import ClassVar, Literal
 
-from shared.contrib.application.exceptions import AppError
+from shared.contrib.application.exceptions import AppError, exception
 
 
-@dataclass(frozen=True, eq=False, slots=True)
+@exception
 class UserNotAuthenticatedError(AppError):
     reason_code: ClassVar[Literal["USER_NOT_AUTHENTICATED"]] = "USER_NOT_AUTHENTICATED"
 
@@ -13,7 +13,7 @@ class UserNotAuthenticatedError(AppError):
         return "User is not authenticated"
 
 
-@dataclass(frozen=True, eq=False, slots=True)
+@exception
 class UserAlreadyExistsError(AppError):
     reason_code: ClassVar[Literal["USER_ALREADY_EXISTS"]] = "USER_ALREADY_EXISTS"
     email: str | None = field(default=None)
@@ -29,7 +29,7 @@ class UserAlreadyExistsError(AppError):
         return f"User {not_exists_msg} already exists"
 
 
-@dataclass(frozen=True, eq=False, slots=True)
+@exception
 class IncorrectPasswordError(AppError):
     reason_code: ClassVar[Literal["INCORRECT_PASSWORD"]] = "INCORRECT_PASSWORD"
 
